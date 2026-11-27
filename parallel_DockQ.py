@@ -3,6 +3,8 @@ import re
 import json
 import glob
 import subprocess
+import time
+from datetime import datetime
 from itertools import islice
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from tqdm import tqdm
@@ -13,6 +15,7 @@ af_models = [
     "/DATA/Projects/03-IgAse_IgA2_Modelling/AF3_server/outs/IgAse_IgA2_wt_multiple_seeds_3",
     "/DATA/Projects/03-IgAse_IgA2_Modelling/AF3_server/outs/IgAse_IgA2_wt_multiple_seeds_4"
     ]
+
 cif_files = [cif for i in af_models for cif in glob.glob(os.path.join(i, "**/*.cif"), recursive=False)]
 
 # print(f"Found {len(cif_files)} mmCIF files for analysis.")
@@ -26,6 +29,7 @@ def run_DockQ(
     reference_pdb,
     dockq_model="short",
     mapping=None,
+    n_cpu=2
 ):
 
     command = [
@@ -33,7 +37,7 @@ def run_DockQ(
         model_pdb,
         reference_pdb,
         f"--{dockq_model}",
-        "--n_cpu=2",
+        f"--n_cpu={n_cpu}",
     ]
 
     if mapping is not None:
@@ -52,7 +56,6 @@ def run_DockQ(
         )
 
     return parse_dockq_output(result.stdout)
-
 
 # --------------------------------------------------
 # 2. Parse DockQ output
@@ -100,12 +103,11 @@ def parse_dockq_output(output):
 
     return results
 
-
 # --------------------------------------------------
 # 3. Calculate one comparison
 # --------------------------------------------------
 
-def calculate_pair(task):
+def calculate_pair(task, n_cpu=2):
 
     model, reference = task
 
@@ -113,6 +115,7 @@ def calculate_pair(task):
         metrics = run_DockQ(
             model_pdb=model,
             reference_pdb=reference,
+            n_cpu=n_cpu,
             dockq_model="short"
         )
         return {
@@ -129,7 +132,6 @@ def calculate_pair(task):
             "status": "error",
             "error": str(e)
         }
-
 
 # --------------------------------------------------
 # 4. Generate pairwise comparisons
@@ -148,7 +150,6 @@ def generate_pairs(files, directed=True):
                 continue
             yield files[i], files[j]
 
-
 # --------------------------------------------------
 # 5. Parallel execution and JSONL storage
 # --------------------------------------------------
@@ -156,6 +157,7 @@ def generate_pairs(files, directed=True):
 def run_parallel_dockq(
     cif_files,
     output_file="dockq_results.jsonl",
+    n_cpu=4,
     max_workers=8,
     batch_size=100,
     directed=True,
@@ -177,7 +179,11 @@ def run_parallel_dockq(
                     if not batch:
                         break
                     futures = [
-                        executor.submit(calculate_pair, pair)
+                        executor.submit(
+                            calculate_pair, 
+                            pair,
+                            n_cpu=n_cpu
+                            )
                         for pair in batch
                     ]
                     for future in as_completed(futures):
@@ -192,11 +198,33 @@ def run_parallel_dockq(
 
     print(f"Results saved to: {output_file}")
 
+# --------------------------------------------------
+# Main execution
+# --------------------------------------------------
+
+n_cpu = 4
+max_workers = 8
+
+start_time = time.time()
+print("Started:", datetime.now().strftime("%Y-%m-%d %H:%M:%S"))
 
 run_parallel_dockq(
     cif_files=cif_files,
     output_file="dockq_results.jsonl",
-    max_workers=8,
-    batch_size=100,
-    directed=True
+    n_cpu=n_cpu,
+    max_workers=max_workers,
+    batch_size=1000,
+    directed=True,
 )
+
+end_time = time.time()
+
+print("Finished:", datetime.now().strftime("%Y-%m-%d %H:%M:%S"))
+print(f"Total execution time: {end_time - start_time:.2f} seconds ", 
+    f"for {n_cpu} CPU cores and {max_workers} worker threads"
+    )
+
+# Save execution time to a separate file
+with open("execution_time.txt", "a") as f:
+    f.write(f"Total execution time: {end_time - start_time:.2f} seconds " 
+            f"for {n_cpu} CPU cores and {max_workers} worker threads\n")
