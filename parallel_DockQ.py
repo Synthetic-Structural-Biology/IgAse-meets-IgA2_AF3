@@ -107,7 +107,7 @@ def parse_dockq_output(output):
 # 3. Calculate one comparison
 # --------------------------------------------------
 
-def calculate_pair(task, n_cpu=2):
+def calculate_pair(task, n_cpu=1):
 
     model, reference = task
 
@@ -157,7 +157,7 @@ def generate_pairs(files, directed=True):
 def run_parallel_dockq(
     cif_files,
     output_file="dockq_results.jsonl",
-    n_cpu=4,
+    n_cpu=1,
     max_workers=8,
     batch_size=100,
     directed=True,
@@ -202,7 +202,25 @@ def run_parallel_dockq(
 # Main execution
 # --------------------------------------------------
 
-n_cpu = 4
+"""
+Recommended configuration:
+- batch_size: 1000
+        · Number of file pairs submitted per batch. Helps balance scheduling
+        overhead against waiting for the slowest tasks at the end of each batch.
+        Adjust based on dataset size and worker count.
+- n_cpu: 1
+        · CPU cores passed to DockQ (--n_cpu). It mainly accelerates chain-mapping
+        permutations, so 1 is ideal for complexes with few chains or low symmetry.
+        Consider increasing it for large, symmetric multimeric complexes with many
+        possible chain permutations.
+- max_workers: 8
+        · Maximum number of concurrent DockQ subprocesses managed by the
+        executor. A conservative default; scale up (e.g., close to available CPU
+        cores minus 1-2 for the OS) if your machine has more cores and enough
+        I/O throughput.
+"""
+
+n_cpu = 1
 max_workers = 8
 
 start_time = time.time()
