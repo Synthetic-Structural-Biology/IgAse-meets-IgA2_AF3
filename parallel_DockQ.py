@@ -243,6 +243,6 @@ print(f"Total execution time: {end_time - start_time:.2f} seconds ",
     )
 
 # Save execution time to a separate file
-with open("execution_time.txt", "a") as f:
+with open("execution_time_DockQ.txt", "a") as f:
     f.write(f"Total execution time: {end_time - start_time:.2f} seconds " 
             f"for {n_cpu} CPU cores and {max_workers} worker threads\n")

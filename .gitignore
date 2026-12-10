@@ -9,6 +9,8 @@
 
 # 4. Whitelist only the specific ICVV modified scripts and data from the original paper.
 !parallel_DockQ.py
+!parallel_ipSAE_1.py
+!parallel_ipSAE_2.py
 !pydock_energies.ipynb
 !scores-ICVV.ipynb
 !superimposition-ICVV.ipynb
