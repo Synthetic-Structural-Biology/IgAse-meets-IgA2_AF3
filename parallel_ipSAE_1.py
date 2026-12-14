@@ -10,7 +10,7 @@ import pandas as pd
 from tqdm import tqdm
 
 # --------------------------------------------------
-# 0. Prepare environment for ipSAE
+# 0. Prepare environment for ipSAE1
 # --------------------------------------------------
 
 os.environ.setdefault("OMP_NUM_THREADS", "1")
@@ -18,7 +18,6 @@ os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 os.environ.setdefault("MKL_NUM_THREADS", "1")
 
 IPSAE_PY = "/home/gaecri/Documents/Projects/Softwares/utils/ipsae.py"
-
 
 # --------------------------------------------------
 # 1. Run ipSAE

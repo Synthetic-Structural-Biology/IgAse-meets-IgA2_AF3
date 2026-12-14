@@ -2,7 +2,7 @@
 
 This repository contains analysis scripts supporting the publication: _A “knob-in-hole” gate in the antibody CH1 domain underlies subclass-independent IgA hinge cleavage by the commensal metallopeptidase IgAse_, adding some additional metrics and plots to the original paper.
 Initially, the metrics reported in the paper were: `pTM`, per chain and total `ipTM` and `ipSAE`, `TM score`, `Ligand RMSD` and `atom-atom distances`.
-Here, we extend the work by adding `pDockQ2`, `DockQ` and `pyDock total energy` and correlating a few of all metrics.
+Here, we extend the work by adding `DockQ` and `pyDock total energy` and correlating a few of all metrics, plus an extended analysis of the `ipSAE` metric with different distance cutoffs and the presence of metals in the complexes.
 
 ![Header Image](./header.png)
 
@@ -11,21 +11,51 @@ Here, we extend the work by adding `pDockQ2`, `DockQ` and `pyDock total energy` 
 | Script | Software requirements |
 | --- | --- |
 | [parallel_DockQ.py](./parallel_DockQ.py) | DockQ |
+| [parallel_ipSAE_1.py](./parallel_ipSAE_1.py) | ipSAE.py, pandas, NumPy |
+| [parallel_ipSAE_2.py](./parallel_ipSAE_2.py) | ipSAE2, pandas |
 | [pydock_energies.ipynb](./pydock_energies.ipynb) | NumPy, Matplotlib, gemmi, DockQ, pyDock3 |
-| [scores-ICVV.ipynb](./scores-ICVV.ipynb) | NumPy, Matplotlib, ipSAE, USalign |
+| [scores-ICVV.ipynb](./scores-ICVV.ipynb) | NumPy, Matplotlib, ipSAE.py, USalign |
 | [superimposition-ICVV.ipynb](./superimposition-ICVV.ipynb) | NumPy, Matplotlib, SciPy, ProDy |
 
 ## Repository Structure
 
 ```text
 ├── README.md
-├── parallel_DockQ.py
-├── scores-ICVV.ipynb
-├── superimposition-ICVV.ipynb
-├── pydock_energies.ipynb
+├── parallel_DockQ.py           # Parallelized DockQ calculation for multiple models
+├── parallel_ipSAE_1.py         # Parallelized ipSAE calculation for multiple models
+├── parallel_ipSAE_2.py         # Parallelized ipSAE2 calculation for multiple models
+├── scores-ICVV.ipynb           # Notebook for plotting and analyzing scores
+├── superimposition-ICVV.ipynb  # Notebook for superimposing models and calculating RMSD
+├── pydock_energies.ipynb       # Notebook for calculating pyDock3 energies
 ├── AF3S_with_DockQ_z_scores.csv
 └── plots/
 ```
+
+## Results
+
+Here, we provide the results of the original paper, as well as the additional metrics and plots generated in this repository.
+
+- **AlphaFold3 metrics:** Initially, the original paper reported `pTM`, `ipTM` and `ipSAE` from PAE matrices, and included `TM score`, `Ligand RMSD` and `atom-atom distances` to evaluate the structural quality of the models. We have included the original plots for reference.
+
+![AF3S_cluster_score_distributions](./plots/AF3S_cluster_score_distributions.png)
+
+- **pyDock3:** We have included the calculation of the pyDock3 total energy for the 500 models and tried to correlate it with AlphaFold3 and structural metrics.
+
+<p align="center">
+  <img src="./plots/AF3_energies_per_cluster_2.png" alt="pyDock3_energies" width="25%" />
+</p>
+
+- **DockQ:** While the original paper only reported the TM-scores of the AlphaFold3 models agains the _recognition_ and _precatalytic_ complexes, we have now included the DockQ (plus iRMSD and LRMSD) for interface evaluation.
+
+![DockQ_distribution](./plots/DockQ_distribution.png)
+
+- **ipSAE1:** We have included a range of 7-15 Å for the distance cutoffs and compared with the original 10 Å cutoff for the pairs of chains A-B, A-C, and B-C.
+
+![ipSAE1_max_multiple_cutoffs_pair_A-B](./plots/ipSAE_max_multiple_cutoffs_A-B.png)
+
+- **ipSAE2:** We have extended the ipSAE1 analysis with the updated ipSAE2 script, which takes into account the presence of metals in the complexes.
+
+![ipSAE2_max_multiple_cutoffs_pair_A-B](./plots/ipSAE_max_multiple_cutoffs_A-B.png)
 
 ## Reference
 
@@ -47,4 +77,4 @@ Original scripts and data can be found in the [original Zenodo repository](https
 
 ## Acknowledgements
 
-This extended work was done by [Guillem Arasa](https://github.com/guillemares), supported by a Conexión BCB grant during a short mobility program in collaboration with the Model3DBio group at ICVV-CSIC, led by Dr. Juan Fernández-Recio.
+This extended work was done by [Guillem Arasa](https://github.com/guillemares) from the Synthetic Structural Biology group at IBMB-CSIC, supported by a Conexión BCB grant during a short mobility program in collaboration with the Model3DBio group at ICVV-CSIC, led by Dr. Juan Fernández-Recio.
