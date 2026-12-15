@@ -36,8 +36,9 @@
 !plots/Ligand_RMSD_(AF3_Models_and_Precat_vs_Recog)_-_Full.png
 !plots/LigandRMSD_vs_C434toC127_(Over_Recog)_-_Constant_Fab.png
 !plots/DockQ_distribution*.png
-!plots/
 !plots/ipSAE_max_multiple_cutoffs_*.png
 !plots/ipSAE_min_multiple_cutoffs.png
+!plots/ipSAE2_max_default-default_*.png
+!plots/ipAE_max_default-default_multiple-pairs.png
 
 !header.png

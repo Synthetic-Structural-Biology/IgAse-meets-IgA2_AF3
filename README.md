@@ -42,7 +42,7 @@ Here, we provide the results of the original paper, as well as the additional me
 - **pyDock3:** We have included the calculation of the pyDock3 total energy for the 500 models and tried to correlate it with AlphaFold3 and structural metrics.
 
 <p align="center">
-  <img src="./plots/AF3_energies_per_cluster_2.png" alt="pyDock3_energies" width="25%" />
+  <img src="./plots/AF3_energies_per_cluster_2.png" alt="pyDock3_energies" width="20%" />
 </p>
 
 - **DockQ:** While the original paper only reported the TM-scores of the AlphaFold3 models agains the _recognition_ and _precatalytic_ complexes, we have now included the DockQ (plus iRMSD and LRMSD) for interface evaluation.
@@ -53,7 +53,7 @@ Here, we provide the results of the original paper, as well as the additional me
 
 ![ipSAE1_max_multiple_cutoffs_pair_A-B](./plots/ipSAE_max_multiple_cutoffs_A-B.png)
 
-- **ipSAE2:** We have extended the ipSAE1 analysis with the updated ipSAE2 script, which takes into account the presence of metals in the complexes.
+- **ipSAE2:** We have extended the ipSAE1 analysis with the updated ipSAE2 script, which takes into account the presence of nucleic acids, ligands, and metals in the complexes.
 
 ![ipSAE2_max_multiple_cutoffs_pair_A-B](./plots/ipSAE_max_multiple_cutoffs_A-B.png)
 
@@ -77,4 +77,4 @@ Original scripts and data can be found in the [original Zenodo repository](https
 
 ## Acknowledgements
 
-This extended work was done by [Guillem Arasa](https://github.com/guillemares) from the Synthetic Structural Biology group at IBMB-CSIC, supported by a Conexión BCB grant during a short mobility program in collaboration with the Model3DBio group at ICVV-CSIC, led by Dr. Juan Fernández-Recio.
+This extended work was done by [Guillem Arasa](https://github.com/guillemares) from the [Synthetic Structural Biology group](https://ibmb.csic.es/en/department-of-structural-and-molecular-biology/synthetic-structural-biology/) at IBMB-CSIC, supported by a Conexión BCB grant during a short mobility program in collaboration with the [Model3DBio group](https://model3dbio.csic.es/) at ICVV-CSIC, led by Dr. Juan Fernández-Recio.

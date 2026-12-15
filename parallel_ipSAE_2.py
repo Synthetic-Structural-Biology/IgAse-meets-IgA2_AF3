@@ -100,16 +100,12 @@ def _run_seed_dir(task):
     except ValueError:
         rel_dir = str(seed_dir)
 
-    cmd = [
-        str(ipsae2_bin),
-        rel_dir,
-        "--pae-cutoff",
-        str(pae_cutoff),
-        "--contact-cutoff",
-        str(contact_cutoff),
-        "--output-file",
-        str(temp_tsv),
-    ]
+    cmd = [str(ipsae2_bin), rel_dir]
+    if pae_cutoff is not None:
+        cmd.extend(["--pae-cutoff", str(pae_cutoff)])
+    if contact_cutoff is not None:
+        cmd.extend(["--contact-cutoff", str(contact_cutoff)])
+    cmd.extend(["--output-file", str(temp_tsv)])
     if optional_args:
         cmd.extend(optional_args)
 
@@ -162,13 +158,21 @@ def run_ipsae2_parallel(
     work_dir,
     conda_env_path=None,
     ipsae2_bin=None,
-    pae_cutoff=10,
-    contact_cutoff=10,
+    pae_cutoff=None,
+    contact_cutoff=None,
     limit=None,
     max_workers=22,
     optional_args=None,
 ):
-    """Orquesta la ejecución paralela por carpeta de seed y consolida en `output_tsv`."""
+    """Run each seed folder and consolidate results; None cutoffs use ipSAE2 defaults.
+
+    Scored type	| Scored units      	        | PAE filtering	            | d0 (Å)
+    -----------------------------------------------------------------------------------------
+    prot	    | amino-acid residues	        | PAE ≤ 10 Å (configurable)	| max(1, 1.24*cbrt(n0-15)-1.8)
+    nuc	        | nucleotides	                | PAE ≤ 10 Å (configurable)	| 2.0
+    lig	        | all ligand heavy-atom tokens	| none	                    | 2.0
+    ion	        | ion tokens	                | none	                    | 2.0
+    """
     ipsae_bin = resolve_ipsae2_bin(conda_env_path=conda_env_path, ipsae2_bin=ipsae2_bin)
     seed_dirs, work_dir_path = collect_seed_dirs(model_df=model_df, work_dir=work_dir, limit=limit)
 
@@ -220,19 +224,80 @@ def run_ipsae2_parallel(
     return errors
 
 
+def fix_output_tsv(output_tsv, pae_cutoff=None, contact_cutoff=None):
+    """Write one row per model with directional metric statistics for each chain pair.
+
+    The cutoff labels come from the run configuration, not the per-row cutoff fields.
+    """
+    input_path = Path(output_tsv)
+    if not input_path.is_file():
+        raise FileNotFoundError(f"ipSAE2 output TSV not found: {input_path}")
+    if input_path.stat().st_size == 0:
+        raise ValueError(f"ipSAE2 output TSV is empty: {input_path}")
+
+    df = pd.read_csv(input_path, sep="\t")
+    metrics = {
+        "ipSAE": ("ipsae12", "ipsae21"),
+        "ipTM": ("native_iptm12", "native_iptm21"),
+        "iPAE": ("iPAE12", "iPAE21"),
+    }
+    required_columns = {"model", "chn1", "chn2"}
+    required_columns.update(column for pair in metrics.values() for column in pair)
+    missing_columns = sorted(required_columns - set(df.columns))
+    if missing_columns:
+        raise ValueError(f"Required columns missing from {input_path}: {missing_columns}")
+    if df[["model", "chn1", "chn2"]].isna().any().any():
+        raise ValueError("The TSV contains rows with missing model or chain identifiers.")
+
+    pairs = (
+        df[["chn1", "chn2"]]
+        .astype("string")
+        .apply(lambda row: "-".join(sorted(row.tolist())), axis=1)
+    )
+    df["pair"] = pairs
+
+    pae_label = "default" if pae_cutoff is None else str(pae_cutoff)
+    contact_label = "default" if contact_cutoff is None else str(contact_cutoff)
+    summary = pd.DataFrame(index=pd.Index(df["model"].drop_duplicates(), name="model"))
+
+    for metric, source_columns in metrics.items():
+        values = df.melt(
+            id_vars=["model", "pair"],
+            value_vars=list(source_columns),
+            value_name="value",
+        )
+        values["value"] = pd.to_numeric(values["value"], errors="coerce")
+        stats = values.groupby(["model", "pair"], sort=False, dropna=False)["value"].agg(
+            ["mean", "max", "min"]
+        )
+
+        for stat in ("mean", "max", "min"):
+            wide = stats[stat].unstack("pair")
+            wide.columns = [
+                f"{metric}_{stat}_{pair}_{pae_label}_{contact_label}"
+                for pair in wide.columns
+            ]
+            summary = summary.join(wide, how="left")
+
+    output_path = input_path.with_name(f"{input_path.stem}_summary.tsv")
+    summary.reset_index().to_csv(output_path, sep="\t", index=False, na_rep="NA")
+    print(f"Summary TSV written to: {output_path}")
+    return output_path
+
+
 # --------------------------------------------------
 # 2. Ejecución principal
 # --------------------------------------------------
 
 conda_env_path = None
-max_workers = 26
+max_workers = 24
 work_dir = "/DATA/Projects/03-IgAse_IgA2_Modelling/AF3_server/outs"
 
 csv_path = "/home/gaecri/Documents/Projects/IgAses/IgAse_IgA2_modelling/analysis/AF3S_ipSAE_full_scores_HDD.csv"
 output_tsv = "/home/gaecri/Documents/Projects/IgAses/IgAse_IgA2_modelling/analysis/all_ipsae2_parallel.tsv"
 
-pae_cutoff = 10
-contact_cutoff = 10
+pae_cutoff = None
+contact_cutoff = None
 optional_args = [
     # "--group", "B+C",
     # "--all-pairs",
@@ -242,6 +307,11 @@ model_df = pd.read_csv(csv_path)
 
 t0 = time.time()
 print("Started:", datetime.now().strftime("%Y-%m-%d %H:%M:%S"))
+
+print("Running with following configuration:")
+print(f"  - PAE cutoff: {pae_cutoff if pae_cutoff is not None else 'ipSAE2 default'}")
+print(f"  - Contact cutoff: {contact_cutoff if contact_cutoff is not None else 'ipSAE2 default'}")
+print(f"  - Optional args: {optional_args}")
 
 errors = run_ipsae2_parallel(
     model_df=model_df,
@@ -256,14 +326,24 @@ errors = run_ipsae2_parallel(
 )
 
 elapsed = time.time() - t0
+cutoff_config = (
+    f"pae_cutoff={pae_cutoff if pae_cutoff is not None else 'ipSAE2 default'}, "
+    f"contact_cutoff={contact_cutoff if contact_cutoff is not None else 'ipSAE2 default'}"
+)
 print("Finished:", datetime.now().strftime("%Y-%m-%d %H:%M:%S"))
 print(
     f"Total execution time: {elapsed:.2f} seconds "
-    f"for {max_workers} worker threads and pae_cutoff={pae_cutoff}, contact_cutoff={contact_cutoff}"
+    f"for {max_workers} worker threads and {cutoff_config}"
 )
 
 with open("execution_time_ipSAE2.txt", "a", encoding="utf-8") as log_f:
     log_f.write(
         f"Total execution time: {elapsed:.2f} seconds "
-        f"for {max_workers} worker threads and pae_cutoff={pae_cutoff}, contact_cutoff={contact_cutoff}\n"
+        f"for {max_workers} worker threads and {cutoff_config}\n"
     )
+
+summary_tsv = fix_output_tsv(
+    output_tsv,
+    pae_cutoff=pae_cutoff,
+    contact_cutoff=contact_cutoff,
+)
