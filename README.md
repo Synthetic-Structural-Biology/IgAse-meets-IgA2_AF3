@@ -39,23 +39,28 @@ Here, we provide the results of the original paper, as well as the additional me
 
 ![AF3S_cluster_score_distributions](./plots/AF3S_cluster_score_distributions.png)
 
-- **pyDock3:** We have included the calculation of the pyDock3 total energy for the 500 models and tried to correlate it with AlphaFold3 and structural metrics.
+- **pyDock3:** We have included the calculation of the pyDock3 `total energy` for the 500 models and tried to correlate it with AlphaFold3 and structural metrics.
 
 <p align="center">
   <img src="./plots/AF3_energies_per_cluster_2.png" alt="pyDock3_energies" width="20%" />
 </p>
 
-- **DockQ:** While the original paper only reported the TM-scores of the AlphaFold3 models agains the _recognition_ and _precatalytic_ complexes, we have now included the DockQ (plus iRMSD and LRMSD) for interface evaluation.
+- **DockQ:** While the original paper only reported the TM-scores of the AlphaFold3 models agains the _recognition_ and _precatalytic_ complexes, we have now included the `DockQ` (plus `iRMSD` and `LRMSD`) for interface evaluation.
 
 ![DockQ_distribution](./plots/DockQ_distribution.png)
 
-- **ipSAE1:** We have included a range of 7-15 Å for the distance cutoffs and compared with the original 10 Å cutoff for the pairs of chains A-B, A-C, and B-C.
+- **ipSAE1:** We have included a range of 7-15 Å for the distance cutoffs for `ipSAE1` and compared with the original 10 Å cutoff for the pairs of chains A-B, A-C, and B-C.
 
 ![ipSAE1_max_multiple_cutoffs_pair_A-B](./plots/ipSAE_max_multiple_cutoffs_A-B.png)
 
-- **ipSAE2:** We have extended the ipSAE1 analysis with the updated ipSAE2 script, which takes into account the presence of nucleic acids, ligands, and metals in the complexes.
+- **ipSAE2:** We have extended the `ipSAE1` analysis with the updated `ipSAE2` script, which takes into account the presence of nucleic acids, ligands, and metals in the complexes. We also show the `iPAE` scores per pair.
 
-![ipSAE2_max_multiple_cutoffs_pair_A-B](./plots/ipSAE_max_multiple_cutoffs_A-B.png)
+<p align="center">
+  <img src="./plots/ipSAE2_max_default-default_A-D.png" alt="ipSAE2 max default-default A-D" width="20%" />
+  <img src="./plots/ipSAE2_max_default-default_A-E.png" alt="ipSAE2 max default-default A-E" width="20%" />
+</p>
+
+![ipAE_max_default-default_multiple-pairs](./plots/ipAE_max_default-default_multiple-pairs.png)
 
 ## Reference
 
