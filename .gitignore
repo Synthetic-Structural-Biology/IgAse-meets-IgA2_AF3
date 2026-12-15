@@ -40,5 +40,6 @@
 !plots/ipSAE_min_multiple_cutoffs.png
 !plots/ipSAE2_max_default-default_*.png
 !plots/ipAE_max_default-default_multiple-pairs.png
+!plots/AF3S_Zn_scores_distributions.png
 
 !header.png

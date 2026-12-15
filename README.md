@@ -56,6 +56,10 @@ Here, we provide the results of the original paper, as well as the additional me
 - **ipSAE2:** We have extended the `ipSAE1` analysis with the updated `ipSAE2` script, which takes into account the presence of nucleic acids, ligands, and metals in the complexes. We also show the `iPAE` scores per pair.
 
 <p align="center">
+  <img src="./plots/AF3S_Zn_scores_distributions.png" alt="AF3S_Zn_scores_distributions" width="40%" />
+</p>
+
+<p align="center">
   <img src="./plots/ipSAE2_max_default-default_A-D.png" alt="ipSAE2 max default-default A-D" width="20%" />
   <img src="./plots/ipSAE2_max_default-default_A-E.png" alt="ipSAE2 max default-default A-E" width="20%" />
 </p>
